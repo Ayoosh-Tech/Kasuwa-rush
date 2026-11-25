@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./index.css";
 
@@ -44,11 +43,17 @@ const orders = [
   },
 ];
 
-function App() {
-
-
 const translations = {
   en: {
+    welcome: "WELCOME TO THE MARKET!",
+    adventure: "A Nigerian Market Adventure",
+    tagline: "Buy Smart. Sell Fast. Beat the Rush!",
+    intro: "Step into a lively Nigerian market! Serve customers, select fresh products, calculate prices and become a market champion.",
+    shopSmart: "Shop smart",
+    calculateFast: "Calculate fast",
+    earnRewards: "Earn rewards",
+    seconds: "seconds",
+    madeInNigeria: "Made with ❤️ in Nigeria",
     play: "PLAY GAME",
     score: "Score",
     points: "Points",
@@ -91,6 +96,8 @@ const translations = {
     basketError: "Check the products and quantities again!",
     totalError: "Your total is incorrect. Try calculating again!",
     changeError: "Your change is incorrect. Try again!",
+    orderNumber: "Order",
+    of: "of",
     products: {
       tomato: "Tomatoes",
       onion: "Onions",
@@ -100,8 +107,16 @@ const translations = {
       yam: "Yams",
     },
   },
-
   ha: {
+    welcome: "BARKA DA ZUWA KASUWA!",
+    adventure: "Kasadar Kasuwar Najeriya",
+    tagline: "Yi Siyayya Da Hikima. Yi Sauri. Ka Yi Nasara!",
+    intro: "Shiga kasuwar Najeriya mai cike da armashi! Yi wa abokan ciniki hidima, zaɓi kayayyaki, lissafa farashi kuma zama gwarzon kasuwa.",
+    shopSmart: "Yi siyayya da hikima",
+    calculateFast: "Yi lissafi da sauri",
+    earnRewards: "Sami lada",
+    seconds: "daƙiƙa",
+    madeInNigeria: "An ƙera shi da ❤️ a Najeriya",
     play: "FARA WASA",
     score: "Maki",
     points: "Maki",
@@ -144,6 +159,8 @@ const translations = {
     basketError: "Duba kayayyaki da adadinsu da kyau!",
     totalError: "Jimillar kuɗin ba daidai ba ce. Sake lissafawa!",
     changeError: "Kuɗin da za a mayar ba daidai ba ne. Sake gwadawa!",
+    orderNumber: "Oda",
+    of: "cikin",
     products: {
       tomato: "Tumatur",
       onion: "Albasa",
@@ -156,44 +173,34 @@ const translations = {
 };
 
 function playSound(type) {
-  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
 
-  if (!AudioContext) return;
-
-  const audio = new AudioContext();
+  const audio = new AudioContextClass();
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
-
   const sounds = {
     click: { frequency: 500, duration: 0.08 },
     success: { frequency: 850, duration: 0.2 },
     error: { frequency: 200, duration: 0.25 },
     finish: { frequency: 1000, duration: 0.4 },
   };
-
   const sound = sounds[type] || sounds.click;
 
   oscillator.frequency.value = sound.frequency;
   oscillator.type = "sine";
-
-  gain.gain.setValueAtTime(0.15, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    audio.currentTime + sound.duration
-  );
-
+  gain.gain.setValueAtTime(0.12, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + sound.duration);
   oscillator.connect(gain);
   gain.connect(audio.destination);
-
   oscillator.start();
   oscillator.stop(audio.currentTime + sound.duration);
-
   oscillator.onended = () => audio.close();
 }
 
+function App() {
   const [started, setStarted] = useState(false);
   const [language, setLanguage] = useState("en");
-  const t = translations[language];
   const [orderIndex, setOrderIndex] = useState(0);
   const [cart, setCart] = useState({});
   const [totalAnswer, setTotalAnswer] = useState("");
@@ -206,6 +213,7 @@ function playSound(type) {
   const [finished, setFinished] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  const t = translations[language];
   const currentOrder = orders[orderIndex];
 
   const total = Object.entries(cart).reduce((sum, [id, quantity]) => {
@@ -213,25 +221,20 @@ function playSound(type) {
     return sum + product.price * quantity;
   }, 0);
 
-  const orderTotal = Object.entries(currentOrder.items).reduce(
-    (sum, [id, quantity]) => {
-      const product = products.find((item) => item.id === id);
-      return sum + product.price * quantity;
-    },
-    0
-  );
+  const orderTotal = Object.entries(currentOrder.items).reduce((sum, [id, quantity]) => {
+    const product = products.find((item) => item.id === id);
+    return sum + product.price * quantity;
+  }, 0);
 
   const expectedChange = currentOrder.payment - orderTotal;
   const progressPercent = (completedOrders / orders.length) * 100;
 
   useEffect(() => {
-    if (!started || finished || isProcessing || time <= 0) return;
-
-    const timer = setInterval(() => {
+    if (!started || finished || isProcessing || time <= 0) return undefined;
+    const timer = window.setInterval(() => {
       setTime((previous) => previous - 1);
     }, 1000);
-
-    return () => clearInterval(timer);
+    return () => window.clearInterval(timer);
   }, [started, finished, isProcessing, time]);
 
   useEffect(() => {
@@ -260,11 +263,11 @@ function playSound(type) {
     setStarted(false);
     setFinished(false);
     setIsProcessing(false);
+    setMessage("");
   }
 
   function addProduct(id) {
     if (isProcessing) return;
-
     setCart((previous) => ({
       ...previous,
       [id]: (previous[id] || 0) + 1,
@@ -274,13 +277,10 @@ function playSound(type) {
 
   function removeProduct(id) {
     if (isProcessing) return;
-
     setCart((previous) => {
       const updated = { ...previous };
       updated[id] = Math.max(0, (updated[id] || 0) - 1);
-
       if (updated[id] === 0) delete updated[id];
-
       return updated;
     });
     setMessage("");
@@ -290,26 +290,20 @@ function playSound(type) {
     if (isProcessing) return;
 
     const correctBasket =
-      Object.keys(currentOrder.items).every(
-        (id) => (cart[id] || 0) === currentOrder.items[id]
-      ) &&
-      Object.keys(cart).every(
-        (id) => (currentOrder.items[id] || 0) === cart[id]
-      );
+      Object.keys(currentOrder.items).every((id) => (cart[id] || 0) === currentOrder.items[id]) &&
+      Object.keys(cart).every((id) => (currentOrder.items[id] || 0) === cart[id]);
 
     if (!correctBasket) {
       playSound("error");
       setMessage(t.basketError);
       return;
     }
-
-    if (Number(totalAnswer) !== orderTotal) {
+    if (Number(totalAnswer) !== orderTotal || totalAnswer.trim() === "") {
       playSound("error");
       setMessage(t.totalError);
       return;
     }
-
-    if (Number(changeAnswer) !== expectedChange) {
+    if (Number(changeAnswer) !== expectedChange || changeAnswer.trim() === "") {
       playSound("error");
       setMessage(t.changeError);
       return;
@@ -318,16 +312,16 @@ function playSound(type) {
     setIsProcessing(true);
     setScore((previous) => previous + 50);
     setCoins((previous) => previous + 20);
-    playSound("success");
     setCompletedOrders((previous) => previous + 1);
     setMessage(t.orderSuccess);
+    playSound("success");
 
     if (orderIndex === orders.length - 1) {
       setFinished(true);
-      playSound("finish");
       setIsProcessing(false);
+      playSound("finish");
     } else {
-      setTimeout(() => {
+      window.setTimeout(() => {
         playSound("click");
         setOrderIndex((previous) => previous + 1);
         setCart({});
@@ -344,106 +338,87 @@ function playSound(type) {
       <main className="app">
         <nav className="navbar">
           <h2>🛍️ Kasuwa Rush</h2>
-          <span>🇳🇬 A Nigerian Market Adventure</span>
+          <span>🇳🇬 {t.adventure}</span>
         </nav>
 
         <section className="hero">
           <div className="hero-content">
-            <p className="tagline">WELCOME TO THE MARKET!</p>
+            <p className="tagline">{t.welcome}</p>
             <h1>
               KASUWA <span>RUSH!</span>
             </h1>
-            <p className="description">
-              Buy Smart. Sell Fast. Beat the Rush!
-            </p>
-            <p className="intro">
-              Step into a lively Nigerian market! Serve customers, select
-              fresh products, calculate prices and become a market champion.
-            </p>
-
+            <p className="description">{t.tagline}</p>
+            <p className="intro">{t.intro}</p>
             <div className="welcome-features">
-              <span>🛒 Shop smart</span>
-              <span>🧮 Calculate fast</span>
-              <span>🏆 Earn rewards</span>
+              <span>🛒 {t.shopSmart}</span>
+              <span>🧮 {t.calculateFast}</span>
+              <span>🏆 {t.earnRewards}</span>
             </div>
-
-       
-
-          
             <button
-  className="play-button"
-  onClick={() => {
-    playSound("click");
-    startGame();
-  }}
->
-              {t.play} <span>🎮</span>
+              className="play-button"
+              onClick={() => {
+                playSound("click");
+                startGame();
+              }}
+            >
+              {t.play} 🎮
             </button>
           </div>
 
-      
+          <div className="market-art">
+            <div className="language-switch" aria-label="Choose language">
+              <button
+                className={language === "en" ? "active" : ""}
+                onClick={() => setLanguage("en")}
+                aria-pressed={language === "en"}
+              >
+                English
+              </button>
+              <button
+                className={language === "ha" ? "active" : ""}
+                onClick={() => setLanguage("ha")}
+                aria-pressed={language === "ha"}
+              >
+                Hausa
+              </button>
+            </div>
+            <img
+              src="/assets/market/kasuwa-market.png"
+              alt="Colourful illustrated Northern Nigerian market"
+            />
+          </div>
+        </section>
 
-
-<div className="market-art">
-  <div className="language-switch">
-    <button
-      className={language === "en" ? "active" : ""}
-      onClick={() => setLanguage("en")}
-    >
-      English
-    </button>
-
-    <button
-      className={language === "ha" ? "active" : ""}
-      onClick={() => setLanguage("ha")}
-    >
-      Hausa
-    </button>
-  </div>
-
-  <img
-    src="/assets/market/kasuwa-market.png"
-    alt="Colourful illustrated Northern Nigerian market"
-  />
-</div>
-</section>
-
-
-        <footer>© 2026 Kasuwa Rush · Made with ❤️ in Nigeria</footer>
+        <footer>© 2026 Kasuwa Rush · {t.madeInNigeria}</footer>
       </main>
     );
   }
 
   if (finished) {
     const won = completedOrders === orders.length;
-
     return (
       <main className="game-page results-page">
         <section className="result-card">
           <div className="result-emoji">{won ? "🏆" : "🛍️"}</div>
-          <p className="result-tagline">YOUR MARKET REPORT</p>
-          <h1>{won ? "Market Champion!" : "Good Effort!"}</h1>
-          <p>
-            {won
-              ? "Amazing! You served every customer successfully."
-              : "The market rush is over. Keep practising and try again!"}
-          </p>
+          <p className="result-tagline">{t.resultTagline}</p>
+          <h1>{won ? t.champion : t.goodEffort}</h1>
+          <p>{won ? t.wonMessage : t.lostMessage}</p>
 
           <div className="result-stats">
             <div>
               <span>⭐</span>
               <strong>{score}</strong>
-              <small>Points</small>
+              <small>{t.pointsLabel}</small>
             </div>
             <div>
               <span>🪙</span>
               <strong>{coins}</strong>
-              <small>Coins</small>
+              <small>{t.coins}</small>
             </div>
             <div>
               <span>🛒</span>
               <strong>{completedOrders}/5</strong>
-              <small>Orders</small>
+              <small>{t.orders}</small>
             </div>
           </div>
 
@@ -451,11 +426,17 @@ function playSound(type) {
             <div style={{ width: `${progressPercent}%` }} />
           </div>
 
-          <button className="play-button result-play" onClick={startGame}>
-            PLAY AGAIN 🔄
+          <button
+            className="play-button result-play"
+            onClick={() => {
+              playSound("click");
+              startGame();
+            }}
+          >
+            {t.playAgain} 🔄
           </button>
           <button className="back-button" onClick={goHome}>
-            BACK TO HOME
+            {t.home}
           </button>
         </section>
       </main>
@@ -469,7 +450,7 @@ function playSound(type) {
         <div className="header-stat">⭐ {score} {t.points}</div>
         <div className="header-stat">🪙 {coins} {t.coins}</div>
         <div className={`timer ${time <= 20 ? "timer-warning" : ""}`}>
-          ⏱️ {time}s
+          ⏱️ {time} {t.seconds}
         </div>
       </header>
 
@@ -477,7 +458,7 @@ function playSound(type) {
         <div className="progress-panel">
           <div className="progress-label">
             <strong>{t.progress}</strong>
-            <span>{completedOrders} of 5 {t.customersServed}</span>
+            <span>{completedOrders} {t.of} 5 {t.customersServed}</span>
           </div>
           <div className="progress-track">
             <div style={{ width: `${progressPercent}%` }} />
@@ -489,25 +470,24 @@ function playSound(type) {
             <div className="customer-card">
               <div className="customer-emoji">{currentOrder.emoji}</div>
               <div>
-                <span className="eyebrow">YOUR NEXT CUSTOMER</span>
+                <span className="eyebrow">{t.nextCustomer}</span>
                 <h2>{currentOrder.customer}</h2>
-                <p>Please help me buy these items!</p>
+                <p>{t.customerRequest}</p>
               </div>
             </div>
 
             <section className="order-card">
               <div className="card-heading">
-                <h3>🛒 Shopping List</h3>
-                <span>Order {orderIndex + 1}/5</span>
+                <h3>🛒 {t.shoppingList}</h3>
+                <span>{t.orderNumber} {orderIndex + 1}/5</span>
               </div>
 
               <div className="shopping-items">
                 {Object.entries(currentOrder.items).map(([id, quantity]) => {
                   const product = products.find((item) => item.id === id);
-
                   return (
                     <div className="shopping-item" key={id}>
-                      <span>{product.emoji} {product.name}</span>
+                      <span>{product.emoji} {t.products[product.id]}</span>
                       <strong>× {quantity}</strong>
                     </div>
                   );
@@ -515,18 +495,18 @@ function playSound(type) {
               </div>
 
               <div className="payment-row">
-                <span>Customer pays</span>
+                <span>{t.customerPays}</span>
                 <strong>₦{currentOrder.payment.toLocaleString()}</strong>
               </div>
             </section>
 
             <div className="section-title">
               <div>
-                <span className="eyebrow">FRESH FROM THE MARKET</span>
-                <h2>Choose Your Products</h2>
+                <span className="eyebrow">{t.freshMarket}</span>
+                <h2>{t.chooseProducts}</h2>
               </div>
               <span className="basket-count">
-                🧺 {Object.values(cart).reduce((a, b) => a + b, 0)} items
+                🧺 {Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)} {t.items}
               </span>
             </div>
 
@@ -534,14 +514,13 @@ function playSound(type) {
               {products.map((product) => (
                 <div className="product-card" key={product.id}>
                   <div className="product-emoji">{product.emoji}</div>
-                  <h3>{product.name}</h3>
+                  <h3>{t.products[product.id]}</h3>
                   <p>₦{product.price.toLocaleString()}</p>
-
                   <div className="quantity-controls">
                     <button
                       onClick={() => removeProduct(product.id)}
                       disabled={isProcessing || !cart[product.id]}
-                      aria-label={`Remove one ${product.name}`}
+                      aria-label={`${t.remove} ${t.products[product.id]}`}
                     >
                       −
                     </button>
@@ -549,7 +528,7 @@ function playSound(type) {
                     <button
                       onClick={() => addProduct(product.id)}
                       disabled={isProcessing}
-                      aria-label={`Add one ${product.name}`}
+                      aria-label={`${t.add} ${t.products[product.id]}`}
                     >
                       +
                     </button>
@@ -563,47 +542,47 @@ function playSound(type) {
             <div className="checkout-heading">
               <span>💰</span>
               <div>
-                <span className="eyebrow">ALMOST THERE</span>
-                <h2>Checkout</h2>
+                <span className="eyebrow">{t.almostThere}</span>
+                <h2>{t.checkout}</h2>
               </div>
             </div>
 
             <div className="basket-total">
-              <span>Your basket total</span>
+              <span>{t.basketTotal}</span>
               <strong>₦{total.toLocaleString()}</strong>
             </div>
 
-            <label htmlFor="total-answer">1. Enter the correct total</label>
+            <label htmlFor="total-answer">{t.totalQuestion}</label>
             <input
               id="total-answer"
               type="number"
               min="0"
               value={totalAnswer}
               onChange={(event) => setTotalAnswer(event.target.value)}
-              placeholder="Enter total amount"
+              placeholder={t.enterTotal}
               disabled={isProcessing}
             />
 
-            <label htmlFor="change-answer">2. Calculate the customer's change</label>
+            <label htmlFor="change-answer">{t.changeQuestion}</label>
             <input
               id="change-answer"
               type="number"
               min="0"
               value={changeAnswer}
               onChange={(event) => setChangeAnswer(event.target.value)}
-              placeholder="Enter change"
+              placeholder={t.enterChange}
               disabled={isProcessing}
             />
 
             <button
               className="play-button checkout-button"
               onClick={() => {
-  playSound("click");
-  submitOrder();
-}}
+                playSound("click");
+                submitOrder();
+              }}
               disabled={isProcessing}
             >
-              {isProcessing ? "ORDER COMPLETED ✓" : "COMPLETE ORDER"}
+              {isProcessing ? `${t.completed} ✓` : t.complete}
             </button>
 
             {message && (
@@ -612,10 +591,7 @@ function playSound(type) {
               </p>
             )}
 
-            <div className="checkout-tip">
-              💡 Tip: Check the shopping list carefully before completing
-              your order.
-            </div>
+            <div className="checkout-tip">{t.tip}</div>
           </aside>
         </div>
       </section>
