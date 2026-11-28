@@ -372,8 +372,10 @@ footer {
 }
 
 .customer-emoji img{
-  width: 76px;
-  height: 76px;
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
   display: grid;
   place-items: center;
