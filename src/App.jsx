@@ -32,7 +32,7 @@ const orders = [
   },
   {
     customer: "Young Trader",
-    image: "/assets/characters/young_trader.png",
+    image: "/assets/characters/young-trader.png",
     items: { onion: 2, pepper: 2, beans: 1 },
     payment: 1000,
   },
