@@ -820,7 +820,8 @@ footer {
   }
 
   .hero {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 30px;
     padding: 38px 6%;
     text-align: center;
@@ -843,13 +844,20 @@ footer {
     justify-content: center;
   }
 
-  .market-art {
+   .market-art {
+    order: -1;
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+  }
+
+  /*.market-art {
     max-width: 520px;
     margin: auto;
     border-width: 5px;
     border-radius: 20px;
     transform: none;
-  }
+  }*/
 
   .market-art:hover {
     transform: none;
