@@ -958,15 +958,6 @@ footer {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
 
 /* TABLET PORTRAIT VIEW */
 @media (min-width: 651px) and (max-width: 1024px) and (orientation: portrait) {
@@ -1022,5 +1013,16 @@ footer {
 
   .game-header {
     justify-content: center;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
