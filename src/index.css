@@ -789,8 +789,10 @@ footer {
 
 /* TABLET AND MOBILE */
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .hero {
+    display: flex;
+    flex-direction: column;
     grid-template-columns: 1fr 1fr;
     gap: 25px;
   }
