@@ -960,7 +960,7 @@ footer {
 
 
 /* TABLET PORTRAIT VIEW */
-@media (min-width: 651px) and (max-width: 1024px) and (orientation: portrait) {
+@media (min-width: 651px) and (orientation: portrait) {
 
   .hero {
     display: flex;
