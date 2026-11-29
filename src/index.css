@@ -1074,3 +1074,59 @@ footer {
     justify-content: center;
   }
 }
+
+/* E-TAB PORTRAIT FIX */
+@media (orientation: portrait) and
+(min-width: 651px) and
+(max-width: 900px) {
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding: 40px 6%;
+    text-align: center;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+  }
+
+  .hero-content h1 {
+    font-size: 4rem;
+  }
+
+  .welcome-features {
+    justify-content: center;
+  }
+
+  .market-art {
+    order: -1;
+    width: 100%;
+    max-width: 600px;
+    margin: auto;
+    transform: none;
+  }
+
+  .game-page {
+    padding: 22px 4% 40px;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-card {
+    position: static;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .game-header {
+    justify-content: center;
+  }
+}
