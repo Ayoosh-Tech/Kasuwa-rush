@@ -1131,15 +1131,3 @@ footer {
   }
 }
 
-@media (orientation: portrait) and (min-width: 651px) {
-
-  .hero {
-    display: flex !important;
-    flex-direction: column !important;
-    grid-template-columns: none !important;
-    gap: 32px !important;
-    text-align: center !important;
-    background: red !important;
-  }
-
-}
