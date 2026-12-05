@@ -363,7 +363,7 @@ function drawStall(ctx, id, s, name, highlight) {
 
 // Optional character images: public/assets/characters/<sprite>.png
 // If a file is missing, the drawn character is used instead.
-const spriteCache = {};
+{/*const spriteCache = {};
 function getSprite(name) {
   if (!spriteCache[name]) {
     const img = new Image();
@@ -374,6 +374,35 @@ function getSprite(name) {
     img.src = `/assets/characters/${name}.png`;
     spriteCache[name] = entry;
   }
+  return spriteCache[name];
+}*/}
+// Load character images and track loading failures.
+const spriteCache = {};
+
+function getSprite(name) {
+  if (!spriteCache[name]) {
+    const img = new Image();
+
+    const entry = {
+      img,
+      ready: false,
+      failed: false,
+    };
+
+    img.onload = () => {
+      entry.ready = true;
+    };
+
+    img.onerror = () => {
+      entry.failed = true;
+      console.error(`Could not load character image: ${img.src}`);
+    };
+
+    img.src = `/assets/characters/${name}.png`;
+
+    spriteCache[name] = entry;
+  }
+
   return spriteCache[name];
 }
 
@@ -406,7 +435,7 @@ function drawSpriteHuman(ctx, c, time, img) {
   ctx.restore();
 }
 
-function drawHuman(ctx, c, time) {
+{/*function drawHuman(ctx, c, time) {
   if (c.look.sprite) {
     const sprite = getSprite(c.look.sprite);
     if (sprite.ready) {
@@ -569,6 +598,242 @@ function drawHuman(ctx, c, time) {
         disc(ctx, ex, headY + 1.2, 1.7, "#fffaf0");
         disc(ctx, ex, headY + 1.4, 1.0, INK);
       });
+      ctx.strokeStyle = shade(skin, -0.45);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.arc(x, headY + 3.2, 1.7, 0.25, Math.PI - 0.25);
+      ctx.stroke();
+    } else if (side) {
+      disc(ctx, x + f * 2.2, headY + 1.2, 1.7, "#fffaf0");
+      disc(ctx, x + f * 2.5, headY + 1.4, 1.0, INK);
+    }
+  }
+}*/}
+
+function drawHuman(ctx, c, time) {
+  if (c.look.sprite) {
+    const sprite = getSprite(c.look.sprite);
+
+    // Display the new character image when it has loaded.
+    if (sprite.ready) {
+      drawSpriteHuman(ctx, c, time, sprite.img);
+      return;
+    }
+
+    // Do not show the old illustrated character while loading.
+    // Only use the old drawing if the image genuinely fails to load.
+    if (!sprite.failed) {
+      return;
+    }
+  }
+
+  const { x, y, look, dir, amp, walk } = c;
+  const side = dir === "left" || dir === "right";
+  const f = dir === "left" ? -1 : 1;
+  const stride = Math.sin(walk) * amp;
+  const lift = Math.max(0, -Math.cos(walk)) * amp;
+  const breath = Math.sin(time * 2.2 + c.seed) * (1 - amp) * 0.7;
+  const bob = lift * 1.5;
+  const hipY = y - 14 - bob;
+  const chestY = y - 27 - bob + breath;
+  const headY = y - 37 - bob + breath;
+  const skin = look.skin;
+  const legColour = look.kind === "woman" ? skin : look.bottom;
+
+  ctx.fillStyle = "rgba(70,35,10,0.3)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + 1, 12, 4.5, 0, 0, TAU);
+  ctx.fill();
+
+  if (look.player) {
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 1, 15, 7, 0, 0, TAU);
+    ctx.stroke();
+  }
+
+  let footA;
+  let footB;
+
+  if (side) {
+    footA = [x + f * stride * 6, y - lift * 2];
+    footB = [x - f * stride * 6, y];
+  } else {
+    footA = [x - 3.5, y + stride * 3.5 - lift * 2];
+    footB = [x + 3.5, y - stride * 3.5 - lift * 2];
+  }
+
+  const hipA = side ? [x, hipY] : [x - 3, hipY];
+  const hipB = side ? [x, hipY] : [x + 3, hipY];
+
+  limb(ctx, hipA[0], hipA[1], footA[0], footA[1], 4.2, legColour);
+  limb(ctx, hipB[0], hipB[1], footB[0], footB[1], 4.2, legColour);
+
+  disc(ctx, footA[0], footA[1], 2.6, "#2b1a10");
+  disc(ctx, footB[0], footB[1], 2.6, "#2b1a10");
+
+  const armWidth = 3.6;
+  const armColour = look.shirt;
+
+  const armTo = (hx, hy) => {
+    limb(ctx, x, chestY + 3, hx, hy, armWidth + 1.6, OUTLINE);
+    limb(ctx, x, chestY + 3, hx, hy, armWidth, armColour);
+    disc(ctx, hx, hy, 2.2, skin);
+  };
+
+  if (side) {
+    armTo(x - f * stride * 4, chestY + 11);
+  }
+
+  const hw = side ? 5.5 : 8.5;
+  const hemW = side ? 7 : 10.5;
+
+  if (look.kind === "man") {
+    poly(
+      ctx,
+      [
+        [x - hw, chestY],
+        [x + hw, chestY],
+        [x + hemW, hipY + 2],
+        [x - hemW, hipY + 2],
+      ],
+      look.shirt,
+      OUTLINE
+    );
+
+    poly(
+      ctx,
+      [
+        [x - hw + 1.5, chestY + 1],
+        [x + hw - 1.5, chestY + 1],
+        [x + hw - 2, chestY + 4],
+        [x - hw + 2, chestY + 4],
+      ],
+      shade(look.shirt, 0.25)
+    );
+
+    if (!side) {
+      ctx.strokeStyle = look.pattern;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, chestY + 4);
+      ctx.lineTo(x, hipY);
+      ctx.stroke();
+
+      poly(
+        ctx,
+        [
+          [x - 3, chestY],
+          [x + 3, chestY],
+          [x, chestY + 4],
+        ],
+        look.pattern
+      );
+    }
+  } else {
+    poly(
+      ctx,
+      [
+        [x - hw, chestY],
+        [x + hw, chestY],
+        [x + hw - 1, hipY - 3],
+        [x - hw + 1, hipY - 3],
+      ],
+      look.shirt,
+      OUTLINE
+    );
+
+    poly(
+      ctx,
+      [
+        [x - hw + 1, hipY - 3],
+        [x + hw - 1, hipY - 3],
+        [x + hemW + 1, y - 1],
+        [x - hemW - 1, y - 1],
+      ],
+      look.bottom,
+      OUTLINE
+    );
+
+    ctx.fillStyle = look.pattern;
+    ctx.fillRect(x - hemW, y - 7, hemW * 2, 1.6);
+
+    for (let k = 0; k < 6; k++) {
+      const dx = side ? 0 : ((k % 3) - 1) * 4;
+      const dy = 5 + Math.floor(k / 3) * 6 + (k % 2);
+      disc(ctx, x + dx, chestY + dy, 1.1, look.pattern);
+    }
+  }
+
+  if (side) {
+    armTo(x + f * stride * 4, chestY + 11);
+  } else {
+    armTo(x - hw - 1.5, chestY + 11 - stride * 3);
+    armTo(x + hw + 1.5, chestY + 11 + stride * 3);
+  }
+
+  ctx.fillStyle = skin;
+  ctx.fillRect(x - 2.5, chestY - 3, 5, 4);
+
+  const headGrad = ctx.createRadialGradient(
+    x - 2.5,
+    headY - 2.5,
+    1,
+    x,
+    headY,
+    8
+  );
+
+  headGrad.addColorStop(0, shade(skin, 0.28));
+  headGrad.addColorStop(0.65, skin);
+  headGrad.addColorStop(1, shade(skin, -0.28));
+
+  ctx.fillStyle = headGrad;
+  ctx.beginPath();
+  ctx.arc(x, headY, 7.2, 0, TAU);
+  ctx.fill();
+
+  const head = look.head;
+
+  if (dir === "up") {
+    disc(ctx, x, headY, 7.6, look.headwear === "none" ? INK : head);
+
+    if (look.headwear === "gele") {
+      disc(ctx, x - f * 3, headY + 5, 2.4, head);
+    }
+  } else {
+    const top = (radius, colour, cy) => {
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.arc(x, cy, radius, Math.PI, 0);
+      ctx.fill();
+    };
+
+    if (look.headwear === "gele") {
+      top(8.4, head, headY - 0.5);
+      ctx.fillStyle = head;
+      ctx.fillRect(x - 8.4, headY - 0.5, 16.8, 2.4);
+    } else if (look.headwear === "fila") {
+      top(7.8, head, headY - 0.2);
+      ctx.fillStyle = look.pattern;
+      ctx.fillRect(x - 7.8, headY - 1.5, 15.6, 2);
+    } else if (look.headwear === "turban") {
+      top(8.8, head, headY - 1);
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
+      ctx.fillRect(x - 8.8, headY - 2, 17.6, 3);
+    } else {
+      top(7.2, INK, headY);
+    }
+
+    ctx.fillStyle = INK;
+
+    if (dir === "down") {
+      [x - 2.6, x + 2.6].forEach((ex) => {
+        disc(ctx, ex, headY + 1.2, 1.7, "#fffaf0");
+        disc(ctx, ex, headY + 1.4, 1.0, INK);
+      });
+
       ctx.strokeStyle = shade(skin, -0.45);
       ctx.lineWidth = 0.7;
       ctx.beginPath();
